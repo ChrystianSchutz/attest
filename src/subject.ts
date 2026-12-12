@@ -294,6 +294,12 @@ const getSubjectFromChecksumsString = (checksums: string): Subject[] => {
     }
   }
 
+  if (subjects.length === 0) {
+    throw new Error(
+      'No subjects found in subject-checksums. Check the file path or provide at least one checksum record.'
+    )
+  }
+
   return subjects
 }
 

@@ -854,6 +854,17 @@ describe('subjectFromInputs', () => {
         expect(subjects[0].name).toBe('artifact-no-flag')
       })
 
+      it('should reject inline input when every record is skipped', async () => {
+        const inputs: SubjectInputs = {
+          ...blankInputs,
+          subjectChecksums: 'badline\nanother-bad-line'
+        }
+
+        await expect(subjectFromInputs(inputs)).rejects.toThrow(
+          /no subjects found in subject-checksums/i
+        )
+      })
+
       it('should skip malformed lines', async () => {
         const checksums = `187dcd1506a170337415589ff00c8743f19d41cc31fca246c2739dfd450d0b9d  valid-artifact
 badline
@@ -985,6 +996,31 @@ badline
         const subjects = await subjectFromInputs(inputs)
 
         expect(subjects).toHaveLength(2)
+      })
+
+      it('should reject a missing checksums file', async () => {
+        const inputs: SubjectInputs = {
+          ...blankInputs,
+          subjectChecksums: 'missing-SHA256SUMS'
+        }
+
+        await expect(subjectFromInputs(inputs)).rejects.toThrow(
+          /no subjects found in subject-checksums/i
+        )
+      })
+
+      it('should reject an empty checksums file', async () => {
+        const checksumFile = path.join(tempDir, 'SHA256SUMS')
+        await fs.writeFile(checksumFile, '')
+
+        const inputs: SubjectInputs = {
+          ...blankInputs,
+          subjectChecksums: checksumFile
+        }
+
+        await expect(subjectFromInputs(inputs)).rejects.toThrow(
+          /no subjects found in subject-checksums/i
+        )
       })
 
       it('should throw when checksums path is a directory', async () => {

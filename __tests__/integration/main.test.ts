@@ -174,6 +174,30 @@ describe('run', () => {
   })
 
   describe('subject validation', () => {
+    it.each([false, true])(
+      'should fail before signing empty checksums (pushToRegistry=%s)',
+      async pushToRegistry => {
+        const checksumFile = path.join(tempDir, 'SHA256SUMS')
+        await fs.writeFile(checksumFile, '')
+
+        await run({
+          ...defaultInputs,
+          subjectChecksums: checksumFile,
+          pushToRegistry
+        })
+
+        expect(setFailedMock).toHaveBeenCalledWith(
+          expect.objectContaining({
+            message: expect.stringMatching(
+              /no subjects found in subject-checksums/i
+            )
+          })
+        )
+        expect(mockAttest).not.toHaveBeenCalled()
+        expect(setOutputMock).not.toHaveBeenCalled()
+      }
+    )
+
     it('should fail when no subject inputs are provided', async () => {
       await run(defaultInputs)
 
